@@ -1,0 +1,6 @@
+# 本地调试备份与诊断输出，不上传
+*.bak
+*.bak-*
+config-plist-before-*.bak
+diag-*.txt
+.DS_Store
