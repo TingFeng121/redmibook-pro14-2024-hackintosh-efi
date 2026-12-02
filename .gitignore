@@ -2,5 +2,6 @@
 *.bak
 *.bak-*
 config-plist-before-*.bak
+config.pre-*.plist
 diag-*.txt
 .DS_Store

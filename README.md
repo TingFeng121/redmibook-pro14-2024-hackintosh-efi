@@ -1,6 +1,6 @@
 # RedmiBook Pro 14 2024 (Core Ultra 5 125H) OpenCore EFI 适配记录
 
-本仓库记录一份可在 **RedmiBook Pro 14 2024 / Intel Core Ultra 5 125H（Meteor Lake）/ macOS Sequoia 15.x** 上完成开机、Wi-Fi、蓝牙的 OpenCore EFI。当前核显（Intel Arc / Meteor Lake GT2）尚未实现图形加速，相关配置与调试入口如下。
+本仓库记录一份可在 **RedmiBook Pro 14 2024 / Intel Core Ultra 5 125H（Meteor Lake）/ macOS Sequoia 15.x** 上完成开机、Wi-Fi、蓝牙的 OpenCore EFI。当前核显尚未实现完整图形加速，但已有轻微效果；相关配置与调试入口如下。
 
 > EFI 已脱敏：`config.plist` 中的序列号、MLB、SystemUUID、ROM 已置零，`PlatformInfo/Automatic = true`。请勿直接复用公开身份信息，实际使用时让 OpenCore 自动生成或自行生成唯一值。
 
@@ -25,8 +25,9 @@
 | Wi-Fi | ✅ 可用 | AirportItlwm 2.4.0，`itlwm_he=1` 等 boot-args |
 | 蓝牙 | ✅ 可用 | IntelBluetoothFirmware 2.5.0 + IntelBTPatcher 2.5.0 + BlueToolFixup 2.7.2 |
 | 键盘 | ✅ 可用 | VoodooPS2Controller 2.3.7 + VoodooPS2Keyboard（`ps2kbdonly=1`） |
-| 触控板 / USB 地图 | ⚠️ 未确认 | 随 EFI 附有 `EFI/diag.sh` 诊断脚本 |
-| 显卡加速 | ❌ 不可用 | XeGfx 0.0.47 已放入但 `Enabled=false`；仅 UEFIGraphicsFB 1.0.0 在 24.6.0 启用 |
+| 触控板 | ✅ 可用 | VoodooI2C 2.9.1 + VoodooI2CHID 1.0 + SSDT-TPD0-APIC（2026-12-03 加入） |
+| USB 端口映射 | ⚠️ 未确认 | RedmiXHCIPorts.kext 启用；随 EFI 附有 `EFI/diag.sh` 诊断脚本 |
+| 显卡加速 | ⚠️ 部分效果 | XeGfx 0.0.47 仍未启用；boot-args 新增 `amfi=0x80`，实测有轻微加速效果 |
 
 ## 显卡相关的关键配置
 
@@ -38,9 +39,10 @@
 - 当前 boot-args：
 
   ```
-  -v keepsyms=1 debug=0x100 io=0x1f ps2kbdonly=1 itlwm_he=1 itlwm_mtl_internal_aux=1 ipc_control_port_options=0
+  -v keepsyms=1 debug=0x100 io=0x1f ps2kbdonly=1 itlwm_he=1 itlwm_mtl_internal_aux=1 ipc_control_port_options=0 amfi=0x80
   ```
 
+- 2026-12-03 起新增 `amfi=0x80`；XeGfx 仍保持 `Enabled=false`，但核显观察到轻微加速效果，具体生效路径待确认。
 - 已启用的重要 Kernel quirk：`AppleCpuPmCfgLock`、`AppleXcpmCfgLock`、`AppleXcpmExtraMsrs`、`DisableIoMapper`、`ProvideCurrentCpuInfo` 等。
 - config 备注原文：
 
@@ -50,10 +52,10 @@
 
 ## 待验证的技术点
 
-1. Meteor Lake GT2 在 Sequoia 15.x 上的加速路径；XeGfx 0.0.47 的启用方式、内核版本限制和必需 boot-args。
-2. WhateverGreen / framebuffer 注入 / GUC firmware 配置与 UEFIGraphicsFB 的取舍。
-3. 启用 XeGfx 后黑屏、卡苹果标志、进系统无加速等现象的日志定位方式。
-4. （次要）触控板 I2C 与 USB 端口映射。
+1. Meteor Lake GT2 在 Sequoia 15.x 上的完整加速路径；`amfi=0x80` 与 UEFIGraphicsFB 的作用边界。
+2. XeGfx 0.0.47 的启用方式、内核版本限制和必需 boot-args。
+3. WhateverGreen / framebuffer 注入 / GUC firmware 配置与 UEFIGraphicsFB 的取舍。
+4. （次要）USB 端口映射与触控板手势的进一步完善。
 
 ## 复现与日志采集
 
@@ -68,7 +70,12 @@ ioreg -l -w0 2>/dev/null | grep -iE "Display|Framebuffer|VGA|Intel" > ~/Desktop/
 system_profiler SPDisplaysDataType > ~/Desktop/gpu-sp.txt
 ```
 
-问题记录建议包含：macOS 具体版本（含 build）、XeGfx 是否启用、失败发生阶段（OpenCore 阶段 / 苹果标志 / 登录界面 / 进系统后）、以及上述日志文件。USB / 触控板问题可运行 `sh /Volumes/EFI/EFI/diag.sh`，它会把 `diag-*.txt` 写到 EFI 分区。
+问题记录建议包含：macOS 具体版本（含 build）、XeGfx 是否启用、失败发生阶段（OpenCore 阶段 / 苹果标志 / 登录界面 / 进系统后）、以及上述日志文件。USB 问题可运行 `sh /Volumes/EFI/EFI/diag.sh`，它会把 `diag-*.txt` 写到 EFI 分区。
+
+## 更新记录
+
+- 2026-12-03：新增 VoodooI2C 2.9.1（含 VoodooGPIO / VoodooInput / VoodooI2CServices）、VoodooI2CHID 1.0 与 `SSDT-TPD0-APIC.aml`，触控板可用；`config.plist` 的 boot-args 增加 `amfi=0x80`；核显观察到轻微加速效果。ocvalidate 校验结果：`No issues found`。
+- 2026-12-02：初始公开版本，开机 / NVMe / Wi-Fi / 蓝牙 / 键盘可用，XeGfx 未启用。
 
 ## 目录结构
 
@@ -80,9 +87,9 @@ EFI/
     ├── config.plist              # 已脱敏
     ├── ACPI/                     # DSDT/SSDT/APIC 补丁，含启用与未启用项
     ├── Drivers/                  # OpenRuntime.efi, OpenHfsPlus.efi
-    ├── Kexts/                    # Wi-Fi/蓝牙/PS2/NVMe/XeGfx/UEFIGraphicsFB 等
+    ├── Kexts/                    # Wi-Fi/蓝牙/PS2/I2C 触控板/NVMe/XeGfx/UEFIGraphicsFB 等
     └── Tools/OpenShell.efi
-diag.sh                           # USB/I2C/内核日志诊断脚本
+diag.sh                           # USB/内核日志诊断脚本
 ```
 
-只上传当前生效的 `config.plist`；历史 `config.plist.bak-*` 等备份文件不在此仓库中。各 kext / 驱动的版权与许可证归原作者所有。
+只上传当前生效的 `config.plist`；历史 `config.plist.bak-*`、`config.pre-*.plist` 等备份文件不在此仓库中。各 kext / 驱动的版权与许可证归原作者所有。
