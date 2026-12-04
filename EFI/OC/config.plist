@@ -18,7 +18,7 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>185H native DSDT: static MTL namespace, scope order, USB counts/power, PS2 _STA rename</string>
+				<string>Redmi DSDT: preserve OEM TPD0 initializer as XINI</string>
 				<key>Enabled</key>
 				<true/>
 				<key>Path</key>
@@ -98,11 +98,19 @@
 			</dict>
 			<dict>
 				<key>Comment</key>
-				<string>Switch TPD0 to APIC interrupt mode (TPDM=1) on Darwin</string>
+				<string>Initialize native Goodix I2C HID and select APIC on Darwin</string>
+				<key>Enabled</key>
+				<false/>
+				<key>Path</key>
+				<string>SSDT-REDMI-TPDINIT.aml</string>
+			</dict>
+			<dict>
+				<key>Comment</key>
+				<string>Backlight device for native brightness</string>
 				<key>Enabled</key>
 				<true/>
 				<key>Path</key>
-				<string>SSDT-TPD0-APIC.aml</string>
+				<string>SSDT-PNLF.aml</string>
 			</dict>
 		</array>
 		<key>Delete</key>
@@ -398,6 +406,42 @@
 				<string>24.99.99</string>
 				<key>MinKernel</key>
 				<string>24.0.0</string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>RestrictEvents.kext</string>
+				<key>Comment</key>
+				<string>CPU name in About This Mac</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/RestrictEvents</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
+				<key>PlistPath</key>
+				<string>Contents/Info.plist</string>
+			</dict>
+			<dict>
+				<key>Arch</key>
+				<string>Any</string>
+				<key>BundlePath</key>
+				<string>BrightnessKeys.kext</string>
+				<key>Comment</key>
+				<string>Fn brightness keys via GFX0.DD1F notifications</string>
+				<key>Enabled</key>
+				<true/>
+				<key>ExecutablePath</key>
+				<string>Contents/MacOS/BrightnessKeys</string>
+				<key>MaxKernel</key>
+				<string></string>
+				<key>MinKernel</key>
+				<string></string>
 				<key>PlistPath</key>
 				<string>Contents/Info.plist</string>
 			</dict>
@@ -860,7 +904,7 @@
 			<key>HibernateSkipsPicker</key>
 			<false/>
 			<key>HideAuxiliary</key>
-			<false/>
+			<true/>
 			<key>InstanceIdentifier</key>
 			<string></string>
 			<key>LauncherOption</key>
@@ -868,13 +912,13 @@
 			<key>LauncherPath</key>
 			<string>Default</string>
 			<key>PickerAttributes</key>
-			<integer>17</integer>
+			<integer>145</integer>
 			<key>PickerAudioAssist</key>
 			<false/>
 			<key>PickerMode</key>
-			<string>Builtin</string>
+			<string>External</string>
 			<key>PickerVariant</key>
-			<string>Auto</string>
+			<string>Acidanthera\GoldenGate</string>
 			<key>PollAppleHotKeys</key>
 			<false/>
 			<key>ShowPicker</key>
@@ -882,7 +926,7 @@
 			<key>TakeoffDelay</key>
 			<integer>0</integer>
 			<key>Timeout</key>
-			<integer>10</integer>
+			<integer>5</integer>
 		</dict>
 		<key>Debug</key>
 		<dict>
@@ -973,6 +1017,11 @@
 	<dict>
 		<key>Add</key>
 		<dict>
+			<key>4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102</key>
+			<dict>
+				<key>revcpuname</key>
+				<string>Intel Core Ultra 5 125H</string>
+			</dict>
 			<key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
 			<dict>
 				<key>bluetoothExternalDongleFailed</key>
@@ -984,7 +1033,7 @@
 				AAAAAAAAAAAAAAAAAAA=
 				</data>
 				<key>boot-args</key>
-				<string>-v keepsyms=1 debug=0x100 io=0x1f ps2kbdonly=1 itlwm_he=1 itlwm_mtl_internal_aux=1 ipc_control_port_options=0 amfi=0x80</string>
+				<string>keepsyms=1 debug=0x100 io=0x1f ps2kbdonly=1 itlwm_he=1 itlwm_mtl_internal_aux=1 ipc_control_port_options=0 amfi=0x80 -vi2c-force-polling revcpu=1</string>
 				<key>csr-active-config</key>
 				<data>
 				QwoAAA==
@@ -993,6 +1042,10 @@
 		</dict>
 		<key>Delete</key>
 		<dict>
+			<key>4D1FDA02-38C7-4A6A-9CC6-4BCCA8B30102</key>
+			<array>
+				<string>revcpuname</string>
+			</array>
 			<key>7C436110-AB2A-4BBB-A880-FE41995C9F82</key>
 			<array>
 				<string>boot-args</string>
@@ -1051,7 +1104,7 @@
 			<key>MaxBIOSVersion</key>
 			<false/>
 			<key>ProcessorType</key>
-			<integer>0</integer>
+			<integer>3841</integer>
 			<key>ROM</key>
 			<data>
 			AAAAAAAA
@@ -1181,6 +1234,20 @@
 				<key>Path</key>
 				<string>OpenHfsPlus.efi</string>
 			</dict>
+			<dict>
+				<key>Arguments</key>
+				<string></string>
+				<key>Comment</key>
+				<string></string>
+				<key>Enabled</key>
+				<true/>
+				<key>HideVerbose</key>
+				<false/>
+				<key>LoadEarly</key>
+				<false/>
+				<key>Path</key>
+				<string>OpenCanopy.efi</string>
+			</dict>
 		</array>
 		<key>Input</key>
 		<dict>
@@ -1236,7 +1303,7 @@
 			<key>TextRenderer</key>
 			<string>BuiltinGraphics</string>
 			<key>UIScale</key>
-			<integer>0</integer>
+			<integer>-1</integer>
 			<key>UgaPassThrough</key>
 			<false/>
 		</dict>
