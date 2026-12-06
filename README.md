@@ -2,7 +2,7 @@
 
 OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor Lake，核显 Xe-LPG `8086:7D55`，ACPI 设备名 `PC00.I2C0.TPD0` ELAN9048 触控板，ALC256 声卡，4×PDM 数字麦克风阵列）。
 
-本 EFI 的最大特点：**核显采用自研逆向驱动栈**（Linux i915 移植，非方案抄写），因此`显卡`相关条目与常见 Intel EFI 不同——没有 WhateverGreen，没有 Metal，走自研 `XeGfx` 系列 kext。
+本 EFI 的最大特点：**核显采用自研逆向驱动栈**（Linux i915 移植，非方案抄写），因此`显卡`相关条目与常见 Intel EFI 不同——没有 WhateverGreen，Metal 加速由自研 `XeGfxAccel` 提供，配合 `XeGfx / XeGfxIntelFB / XeGfxAGDC` 系列 kext。
 
 > 状态快照：2026-12-06，macOS Sequoia 15.7.9 (24G830)，XeGfxIntelFB 0.10.5，IntelSSTDMIC 1.0.6，SMCBatteryManager 1.3.8
 
@@ -31,8 +31,8 @@ OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor La
 
 | 设备 | 说明 |
 |------|------|
-| 内置麦克风 | 自研 `IntelSSTDMIC`（ACE 1.5 + IPC4 + `sof-mtl.ri` 固件），DSP 直采 4 麦 PDM 阵列 → CoreAudio `Built-in Microphone`。**能正常收音**；1.0.6 起在 DSP 管线内串入 GAIN 模块做硬件增益（跟随 `-sstdmicgain`，默认 4×） |
-| 桌面渲染 | 软件合成（CompositorSW）：自研栈未实现 Metal，WindowServer 走 CPU 合成。日常使用流畅（建议保持“减少透明度”、可用 `xeintelfbhzdiv=2` 分频到 60fps 省电），但无 GPU 加速动画 |
+| 内置麦克风 | 自研 `IntelSSTDMIC`（ACE 1.5 + IPC4 + `sof-mtl.ri` 固件），DSP 直采 4 麦 PDM 阵列 → CoreAudio `Built-in Microphone`。**能正常收音**（1.0.5，收音偏弱约 -42dBFS RMS）；1.0.6 的 DSP GAIN 增益管线有静音回归，修复中 |
+| 桌面渲染 | **Metal 加速可用**：`XeGfxAccel`（NMXAccel）提供 Metal 管线 + 零拷贝翻页，由开机自启脚本自动激活（含防卡死熔断保护；若熔断可 `install-xegfx-autostart.sh on` 重新启用）。熔断/未激活时回退软件合成（CompositorSW），可配合"减少透明度"与 `xeintelfbhzdiv=2`（120→60fps）缓解卡顿 |
 | 字体/弹幕渲染 | 软件合成下轻微重影/亚像素表现弱于原生 |
 
 ### ❓ 尚未验证
