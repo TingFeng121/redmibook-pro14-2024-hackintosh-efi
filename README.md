@@ -1,6 +1,6 @@
 # EFI — Redmi Book Pro (Meteor Lake, Xe-LPG) for macOS Tahoe 26.x
 
-OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor Lake，核显 Xe-LPG `8086:7D45`，ACPI 设备名 `PC00.I2C0.TPD0` ELAN9048 触控板，ALC256 声卡，4×PDM 数字麦克风阵列）。
+OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor Lake，核显 Xe-LPG `8086:7D55`，ACPI 设备名 `PC00.I2C0.TPD0` ELAN9048 触控板，ALC256 声卡，4×PDM 数字麦克风阵列）。
 
 本 EFI 的最大特点：**核显采用自研逆向驱动栈**（Linux i915 移植，非方案抄写），因此`显卡`相关条目与常见 Intel EFI 不同——没有 WhateverGreen，没有 Metal，走自研 `XeGfx` 系列 kext。
 
@@ -39,9 +39,9 @@ OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor La
 
 | 项目 | 说明 |
 |------|------|
-| 麦克风增益管线（1.0.6） | GAIN 模块链 `dai-copier → GAIN → host-copier` 为最新改动，待实测收音电平 |
-| 睡眠 / 休眠唤醒 | 未系统测试 |
-| HDMI / 外接显示输出 | 自研 FB 目前只适配内屏（eDP）；外接未验证 |
+| 麦克风增益管线（1.0.6） | GAIN 模块链 `dai-copier → GAIN → host-copier` 实测出现静音回归，已回滚 1.0.5；修复中 |
+| 睡眠 / 休眠唤醒 | ❌ **不支持**：`XeGfxIntelFB` 未实现 `setPowerState`，睡眠后显示状态无法恢复（黑屏需强制断电）。建议 `sudo pmset sleep 0` 关闭系统睡眠、仅保留关屏 |
+| HDMI / 外接显示输出 | ❌ **不支持**：自研 FB 仅实现 pipe A 内屏 eDP 路径，未实现 DDI / DP 输出与热插拔检测 |
 | AirDrop / 连续互通 | 未验证 |
 | FaceTime / 通话降噪 | DMIC 直采不含 DSP 降噪，未验证 |
 
