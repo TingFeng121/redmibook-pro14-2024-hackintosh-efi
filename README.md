@@ -1,4 +1,4 @@
-# EFI — Redmi Book Pro (Meteor Lake, Xe-LPG) for macOS Tahoe 26.x
+# EFI — Redmi Book Pro 14 2024 (Meteor Lake, Xe-LPG) for macOS Sequoia 15.x
 
 OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor Lake，核显 Xe-LPG `8086:7D55`，ACPI 设备名 `PC00.I2C0.TPD0` ELAN9048 触控板，ALC256 声卡，4×PDM 数字麦克风阵列）。
 
