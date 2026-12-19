@@ -25,6 +25,7 @@ OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor La
 | NVMe | `NVMeFix` | |
 | 电池状态 | `SMCBatteryManager 1.3.8` | 菜单栏电池图标、容量上报 |
 | 引导 UI | `OpenCanopy`（GoldenGate 主题，`PickerMode=External`） | 图形引导选择界面，5 秒超时 |
+| AirDrop | `BTLEAdvFixup` + boot-arg `-btleadv` | 可用（2026-12-20 实测） |
 | 文件系统 | `OpenHfsPlus / OpenRuntime` | |
 
 ### ⚠️ 够用（可用但有已知限制）
@@ -42,7 +43,7 @@ OpenCore EFI for **RedmiBook Pro 14 2024**（Intel Core Ultra 5 125H，Meteor La
 | 麦克风增益管线 | 1.0.6 的 GAIN 增益静音回归在当前 1.0.11 上是否已修复：未复测 |
 | 睡眠 / 休眠唤醒 | ❌ **不支持**：`XeGfxIntelFB` 未实现 `setPowerState`，睡眠后显示状态无法恢复（黑屏需强制断电）。建议 `sudo pmset sleep 0` 关闭系统睡眠、仅保留关屏 |
 | HDMI / 外接显示输出 | ❌ **不支持**：自研 FB 仅实现 pipe A 内屏 eDP 路径，未实现 DDI / DP 输出与热插拔检测 |
-| AirDrop / 连续互通 | 未验证 |
+| 连续互通（接力 / 通用剪贴板等） | 未验证（AirDrop 已确认可用，见上表） |
 | FaceTime / 通话降噪 | DMIC 直采不含 DSP 降噪，未验证 |
 
 ---
